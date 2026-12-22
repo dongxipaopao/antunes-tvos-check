@@ -1,0 +1,24 @@
+name: Antunes native Apple TV target verification (macOS 15 fallback)
+on:
+  push:
+    branches: [native-tvos-port]
+    paths:
+      - '.github/workflows/verify-antunes-fallback.yml'
+      - 'antunes-native-tvos-source.tar.gz'
+permissions: {}
+jobs:
+  native-tvos:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - name: Compile real device and simulator app targets, then smoke-test simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" checks
+          git -C checks checkout --detach "$GITHUB_SHA"
+          mkdir src
+          tar -xzf checks/antunes-native-tvos-source.tar.gz -C src
+          cd src
+          xcodebuild -version
+          bash verify-native-target.sh
