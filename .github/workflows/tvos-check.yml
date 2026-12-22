@@ -1,0 +1,17 @@
+name: Apple TV standalone verification
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  verify:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - name: Verify offline Swift fixtures
+        shell: bash
+        run: |
+          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" gate
+          git -C gate checkout --detach "$GITHUB_SHA"
+          bash gate/verify-tvos.sh
